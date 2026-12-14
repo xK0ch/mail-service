@@ -6,7 +6,6 @@ import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.lang.NonNull;
 import org.springframework.web.servlet.HandlerInterceptor;
 import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
@@ -18,7 +17,7 @@ public class WebConfig implements WebMvcConfigurer {
     private String apiKey;
 
     @Override
-    public void addInterceptors(@NonNull InterceptorRegistry registry) {
+    public void addInterceptors(InterceptorRegistry registry) {
         // The transactional send endpoint is internal, server-to-server only. It is guarded by
         // a shared API key so it can never be misused as an open relay, even if exposed.
         registry.addInterceptor(new ApiKeyInterceptor(apiKey)).addPathPatterns("/api/send");
@@ -33,9 +32,9 @@ public class WebConfig implements WebMvcConfigurer {
         }
 
         @Override
-        public boolean preHandle(@NonNull HttpServletRequest request,
-                                 @NonNull HttpServletResponse response,
-                                 @NonNull Object handler) {
+        public boolean preHandle(HttpServletRequest request,
+                                 HttpServletResponse response,
+                                 Object handler) {
             String provided = request.getHeader("X-Api-Key");
             if (provided != null
                     && MessageDigest.isEqual(provided.getBytes(StandardCharsets.UTF_8), expectedKey)) {
