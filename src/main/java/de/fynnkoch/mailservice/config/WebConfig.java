@@ -13,7 +13,7 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 @Configuration
 public class WebConfig implements WebMvcConfigurer {
 
-    @Value("${mail.api-key:changeme}")
+    @Value("${mail.api-key}")
     private String apiKey;
 
     @Override

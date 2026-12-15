@@ -21,24 +21,14 @@ public class MailService {
     }
 
     public void sendContactMessage(ContactRequest request) {
-        SimpleMailMessage mail = new SimpleMailMessage();
-        mail.setFrom(fromAddress);
-        mail.setTo(CONTACT_RECIPIENT);
+        String body = "Name: " + request.name() + "\n"
+                + "E-Mail: " + request.email() + "\n"
+                + optionalLine("Organisation", request.organisation())
+                + optionalLine("Telefon", request.phone())
+                + "\nNachricht:\n" + request.message();
+
+        SimpleMailMessage mail = newMail(CONTACT_RECIPIENT, "Kontaktanfrage von " + request.name(), body);
         mail.setReplyTo(request.email());
-        mail.setSubject("Kontaktanfrage von " + request.name());
-
-        StringBuilder body = new StringBuilder();
-        body.append("Name: ").append(request.name()).append("\n");
-        body.append("E-Mail: ").append(request.email()).append("\n");
-        if (request.organisation() != null && !request.organisation().isBlank()) {
-            body.append("Organisation: ").append(request.organisation()).append("\n");
-        }
-        if (request.phone() != null && !request.phone().isBlank()) {
-            body.append("Telefon: ").append(request.phone()).append("\n");
-        }
-        body.append("\nNachricht:\n").append(request.message());
-
-        mail.setText(body.toString());
         mailSender.send(mail);
     }
 
@@ -48,11 +38,19 @@ public class MailService {
      * so this cannot be abused as an open relay.
      */
     public void sendMail(SendMailRequest request) {
+        mailSender.send(newMail(request.to(), request.subject(), request.body()));
+    }
+
+    private SimpleMailMessage newMail(String to, String subject, String text) {
         SimpleMailMessage mail = new SimpleMailMessage();
         mail.setFrom(fromAddress);
-        mail.setTo(request.to());
-        mail.setSubject(request.subject());
-        mail.setText(request.body());
-        mailSender.send(mail);
+        mail.setTo(to);
+        mail.setSubject(subject);
+        mail.setText(text);
+        return mail;
+    }
+
+    private static String optionalLine(String label, String value) {
+        return value == null || value.isBlank() ? "" : label + ": " + value + "\n";
     }
 }
